@@ -1,0 +1,10 @@
+{
+    "categories": {
+        "Documents": [".pdf", ".doc", ".docx", ".txt", ".xlsx", ".pptx"],
+        "Images": [".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp"],
+        "Videos": [".mp4", ".avi", ".mkv", ".mov", ".webm"],
+        "Audio": [".mp3", ".wav", ".flac", ".m4a", ".ogg"],
+        "Tablets": [".zip", ".rar", ".7z", ".tar", ".gz"],
+        "Code": [".py", ".js", ".html", ".css", ".java", ".cpp"]
+    }
+}

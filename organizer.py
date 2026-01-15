@@ -1,23 +1,32 @@
 from pathlib import Path
 import shutil
+import logging
+import json
 
-EXTENSIONS = {
-    'Documents': ['.pdf', '.doc', '.docx', '.txt', '.xlsx', '.pptx'],
-    'Images': ['.jpg', '.jpeg', '.png', '.gif', '.svg', '.webp'],
-    'Videos': ['.mp4', '.avi', '.mkv', '.mov', '.webm'],
-    'Audio': ['.mp3', '.wav', '.flac', '.m4a', '.ogg'],
-    'Tablets': ['.zip', '.rar', '.7z', '.tar', '.gz'],
-    'Code': ['.py', '.js', '.html', '.css', '.java', '.cpp'],
-}
+logging.basicConfig(
+        level=logging.INFO,
+        format='%(asctime)s - %(levelname)s - %(message)s',
+        filename='file_organizer.log',
+        filemode='a'
+        )
+
+config_path = Path('config.json')
+if not config_path.exists():
+    logging.error("❌ config.json not found")
+    exit(1)
+
+with open('config.json', 'r') as categories:
+    data = json.load(categories)
+    EXTENSIONS = data["categories"]
 
 def file_organizer(dir):
     downloads = Path.home() / dir
     
     if not downloads.exists():
-        print(f"❌ The {downloads} folder does not exist")
+        logging.warning(f"❌ The {downloads} folder does not exist")
         return
 
-    print(f"📂 Organizing files in: {downloads}\n")
+    logging.info(f"📂 Organizing files in: {downloads}\n")
     moved_files = 0
 
     for file in downloads.iterdir():
@@ -40,13 +49,13 @@ def file_organizer(dir):
 
         try:
             shutil.move(str(file), str(destination_route / file.name))
-            print(f"✅ {file.name} → {dir_destination}/")
+            logging.info(f"✅ {file.name} → {dir_destination}/")
+            moved_files += 1
         except Exception as e:
-            print(f"❌ {file.name}: {e}")
+            logging.error(f"❌ {file.name}: {e}")
     
-    print(f"\n🎉 ¡Ready! {moved_files} files were moved")
+    logging.info(f"🎉 ¡Ready! {moved_files} files were moved")
 
 if __name__ == "__main__":
     file_organizer("Downloads")
-    
 
