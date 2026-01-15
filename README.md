@@ -1,13 +1,14 @@
 # File Organizer
 
-Organizador automático de archivos por tipo de extensión.
+Automatic file organizer by extension type.
 
-## Uso
+## Use
 ```bash
 python3 organizer.py
 ```
 
-## Características
-- Organiza PDFs, imágenes, videos, audio, código, etc.
-- Crea carpetas automáticamente
-- Maneja errores sin romper el script
+## Features
+- Organize PDFs, images, videos, audio, code, etc.
+- Create folders automatically
+- Handles errors without breaking the script
+
