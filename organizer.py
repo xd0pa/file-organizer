@@ -1,4 +1,5 @@
 from pathlib import Path
+from plyer import notification
 import shutil
 import logging
 import json
@@ -18,6 +19,24 @@ if not config_path.exists():
 with open('config.json', 'r') as categories:
     data = json.load(categories)
     EXTENSIONS = data["categories"]
+
+def get_unique_filename(route):
+    if not route.exists():
+        return route
+
+    dir = route.parent
+    name = route.stem
+    suffix = route.suffix
+
+    counter = 1
+    while True:
+        new_name = f'{name}_{counter}{suffix}'
+        new_route = dir / new_name
+        
+        if not new_route.exists():
+            return new_route
+
+        counter += 1
 
 def file_organizer(dir):
     downloads = Path.home() / dir
@@ -48,13 +67,27 @@ def file_organizer(dir):
         destination_route.mkdir(exist_ok=True)
 
         try:
-            shutil.move(str(file), str(destination_route / file.name))
-            logging.info(f"✅ {file.name} → {dir_destination}/")
+            route = destination_route / file.name
+            final_route = get_unique_filename(route)
+            shutil.move(str(file), str(final_route))
+            logging.info(f"✅ {final_route.name} → {dir_destination}/")
             moved_files += 1
         except Exception as e:
             logging.error(f"❌ {file.name}: {e}")
     
-    logging.info(f"🎉 ¡Ready! {moved_files} files were moved")
+    if moved_files == 0:
+        logging.info(f"{moved_files} files were moved\n")
+    elif moved_files == 1:
+        logging.info(f"🎉 ¡Ready! {moved_files} file were moved\n")
+    else:
+        logging.info(f"🎉 ¡Ready! {moved_files} files were moved\n")
+    
+    notification.notify(
+        title="File Organizer",
+        message=f"✅ {moved_files} archivos organizados",
+        timeout=3
+    )
+
 
 if __name__ == "__main__":
     file_organizer("Downloads")
