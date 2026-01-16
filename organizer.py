@@ -3,6 +3,13 @@ from plyer import notification
 import shutil
 import logging
 import json
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument('--folder', '-f', type=str, default='Downloads', help='--folder /home/user/yourFolder         Organize another folder')
+parser.add_argument('--dry-run', action='store_true', default=False, help='Show example')
+parser.add_argument('--config', '-c', type=str, default='config.json', help='--config /home/user/yourConfig.json            Use another config.json')
+args = parser.parse_args()
 
 logging.basicConfig(
         level=logging.INFO,
@@ -11,12 +18,12 @@ logging.basicConfig(
         filemode='a'
         )
 
-config_path = Path('config.json')
+config_path = Path(args.config)
 if not config_path.exists():
     logging.error("❌ config.json not found")
     exit(1)
 
-with open('config.json', 'r') as categories:
+with open(args.config, 'r') as categories:
     data = json.load(categories)
     EXTENSIONS = data["categories"]
 
@@ -38,7 +45,7 @@ def get_unique_filename(route):
 
         counter += 1
 
-def file_organizer(dir):
+def file_organizer(dir, dry_run=False):
     downloads = Path.home() / dir
     
     if not downloads.exists():
@@ -67,11 +74,14 @@ def file_organizer(dir):
         destination_route.mkdir(exist_ok=True)
 
         try:
-            route = destination_route / file.name
-            final_route = get_unique_filename(route)
-            shutil.move(str(file), str(final_route))
-            logging.info(f"✅ {final_route.name} → {dir_destination}/")
-            moved_files += 1
+            if dry_run:
+                logging.info(f"[DRY-RUN] Se movería {file.name} → {dir_destination}/")
+            else:
+                route = destination_route / file.name
+                final_route = get_unique_filename(route)
+                shutil.move(str(file), str(final_route))
+                logging.info(f"✅ {final_route.name} → {dir_destination}/")
+                moved_files += 1
         except Exception as e:
             logging.error(f"❌ {file.name}: {e}")
     
@@ -82,13 +92,20 @@ def file_organizer(dir):
     else:
         logging.info(f"🎉 ¡Ready! {moved_files} files were moved\n")
     
-    notification.notify(
-        title="File Organizer",
-        message=f"✅ {moved_files} archivos organizados",
-        timeout=3
-    )
+    if dry_run:
+        notification.notify(
+            title="File Organizer [DRY-RUN]",
+            message="Simulación completada. Revisa el log.",
+            timeout=3
+            )
+    else:
+        notification.notify(
+            title="File Organizer",
+            message=f"✅ {moved_files} archivos organizados",
+            timeout=3
+            )
 
 
 if __name__ == "__main__":
-    file_organizer("Downloads")
+    file_organizer(args.folder, dry_run=args.dry_run)
 

@@ -16,7 +16,20 @@ Automatic file organizer by extension type.
 
 ## Use
 ```bash
-python3 organizer.py
+# Normal mode
+python organizer.py
+
+# See what you would do without moving files
+python organizer.py --dry-run
+
+# Organize another folder
+python organizer.py --folder ~/Documents
+
+# Use other settings
+python organizer.py --config custom_config.json
+
+# See all options
+python organizer.py --help
 ```
 ## Configuration
 Edit `config.json` to customize categories and extensions.
